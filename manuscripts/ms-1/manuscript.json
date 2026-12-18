@@ -1,0 +1,28 @@
+{
+  "id": "ms-1",
+  "order": 1,
+  "title": "Nāṭyaśāstra of Bharata",
+  "subtitle": "The closing folio, with a painted shrine",
+  "details": {
+    "Work": "Nāṭyaśāstra, the classical treatise on drama, dance and music attributed to Bharata",
+    "Title in the colophon": "Nandibharata-saṅgīta-pustaka",
+    "Title in the margin": "Saṅgīta Bhāratī",
+    "Folio": "260, the last folio of the manuscript",
+    "Language": "Sanskrit",
+    "Script": "Devanāgarī, in an older hand",
+    "Date": "Saṃvat 1?20, bright fortnight of Phālguna (second digit to be confirmed)",
+    "Copyist": "…pāṇi Miśra (reading to be confirmed)",
+    "Illustration": "A shrine with a tiered spire, housing what appears to be a Śiva liṅga with a face (mukhaliṅga) on a stepped base"
+  },
+  "description": "The Nāṭyaśāstra is the foundational Indian text on the performing arts: theatre, dance, music and the theory of aesthetic experience (rasa). This manuscript calls itself the Nandibharata-saṅgīta-pustaka, “the Nandibharata book of music”, and its scribe wrote the short title Saṅgīta Bhāratī beside the folio number in the left margin.",
+  "page": "This is the final folio. It holds the closing blessing, the colophon naming the last chapter and declaring the work complete, and the date of copying. The text runs in two columns on either side of a painted shrine; each line is read across both columns. “Śivaḥ” and the folio number 260 are written in the right margin.",
+  "lang": "sa",
+  "transcription": "…णं(?) नवसुमङ्गलानां(?) भवतु नरपतिः पातु पृथ्वीं समग्रां ॥\nमहागुणप्रशस्तं(?) च लोकानां नयनोत्सवं ॥\nनाट्यशास्त्रं समाप्तं(?) भरतस्य यशोवहं ॥ ॥\nइति भारतीये नाट्यशास्त्रे गुह्यविकल्पो नामाध्यायः षट्त्रिंशः(?)\nसमाप्तश्चायं नंदिभरतसंगीतपुस्तकं ॥\nशुभमस्तु ॥\nसंवत् १[?]२० समये फाल्गुन शुद्ध […]पाणि(?) मिश्रः ॥\n\n[Left margin] संगीत भारती २६०\n[Right margin] शिवः २६०",
+  "translation": "… may there be fresh blessings (?); may the king protect the whole earth.\n[This work,] praised for its great virtues (?) and a feast for the eyes of the world,\nthe Nāṭyaśāstra, which carries the fame of Bharata, is complete.\nThus ends the thirty-sixth (?) chapter, called “Guhya-vikalpa” (On the secret matters), of Bharata’s Nāṭyaśāstra; and with it this Nandibharata book of music is complete.\nMay it bring good fortune.\nIn the Saṃvat year 1?20, in the bright fortnight of Phālguna, […]pāṇi Miśra (?).\n\n[Left margin] Saṅgīta Bhāratī, folio 260\n[Right margin] Śiva; folio 260",
+  "status": "Draft reading from a photograph, awaiting review by the Institute’s scholars. Words marked (?) are uncertain; […] marks letters that could not be read.",
+  "photo": {
+    "original": "original.jpg",
+    "inner": [[75, 34], [966, 34], [946, 722], [92, 718]],
+    "outer": [[30, 0], [1011, 0], [989, 766], [50, 756]]
+  }
+}

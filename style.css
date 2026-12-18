@@ -1,0 +1,237 @@
+/*
+ * Palette
+ *   paper   #efe8da  sand-coloured page
+ *   leaf    #f9f5ec  the manuscript leaf / mount board face
+ *   mount   #e4dac6  mount board bevel, quiet fills
+ *   ink     #1f2f4a  indigo ink: headings, links
+ *   bark    #5c4330  brown: body accents, labels
+ *   madder  #9b4f45  only for the thin manuscript rules
+ *   wash    #dde3ea  pale lapis wash for "not yet available"
+ */
+:root {
+  --paper: #efe8da;
+  --leaf: #f9f5ec;
+  --mount: #e4dac6;
+  --line: #d3c6ad;
+  --ink: #1f2f4a;
+  --text: #2e2820;
+  --mute: #6f6352;
+  --bark: #5c4330;
+  --madder: #9b4f45;
+  --wash: #dde3ea;
+
+  --serif: "Alegreya", Georgia, serif;
+  --sc: "Alegreya SC", "Alegreya", Georgia, serif;
+  --sa: "Tiro Devanagari Sanskrit", "Alegreya", serif;
+  --mr: "Tiro Devanagari Marathi", "Tiro Devanagari Sanskrit", serif;
+
+  --measure: 34rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 400 1.1875rem/1.6 var(--serif);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+a { color: var(--ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+main:focus { outline: none; }
+
+/* ---------- masthead ---------- */
+.masthead { border-bottom: 1px solid var(--line); }
+.brand {
+  display: block; max-width: 1080px; margin: 0 auto; padding: 16px 22px 14px;
+  text-decoration: none; color: var(--bark);
+}
+.brand-deva { display: block; font: 400 1.05rem/1.4 var(--mr); color: var(--ink); }
+.brand-en { display: block; font: 400 0.95rem/1.3 var(--sc); letter-spacing: 0.02em; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 0 22px 56px; }
+
+/* ---------- type scale (≈ 1.333) ---------- */
+h1 {
+  font: 500 clamp(2.25rem, 8vw, 3.55rem)/1.05 var(--serif);
+  color: var(--ink); margin: 0 0 12px; letter-spacing: -0.01em;
+}
+h2 {
+  font: 500 1.2rem/1.3 var(--sc); letter-spacing: 0.02em;
+  color: var(--bark); margin: 0 0 12px;
+}
+.lede { font-style: italic; color: var(--mute); font-size: 1.25rem; line-height: 1.45; margin: 0; max-width: var(--measure); }
+
+/* ---------- collection page: a hand-list ---------- */
+.intro { padding: 40px 0 28px; max-width: 40rem; }
+.handlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.handlist li { border-bottom: 1px solid var(--line); }
+.entry {
+  display: grid; grid-template-columns: 112px 1fr; gap: 18px; align-items: center;
+  padding: 18px 0; text-decoration: none; color: var(--text);
+}
+.entry-img { display: block; aspect-ratio: 1; background: var(--mount); padding: 5px; }
+.entry-img img { width: 100%; height: 100%; object-fit: cover; }
+.entry-text { display: flex; flex-direction: column; gap: 2px; }
+.entry-title { font: 500 1.5rem/1.15 var(--serif); color: var(--ink); }
+.entry:hover .entry-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.entry-sub { font-style: italic; color: var(--mute); }
+.entry-facts { font: 500 0.95rem/1.4 var(--sc); color: var(--bark); letter-spacing: 0.02em; }
+
+/* ---------- manuscript page ---------- */
+.crumbs {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 16px 0 0; font-size: 1rem; color: var(--mute);
+}
+.crumbs a { color: var(--bark); }
+
+.folio { display: grid; gap: 28px; padding-top: 22px; }
+.folio-head .lede { margin-top: 2px; }
+
+/* the image sits on a mount board, as in the frames in the room */
+.plate { margin: 0 -22px; }
+.plate-btn {
+  display: block; width: 100%; margin: 0; cursor: zoom-in;
+  padding: 18px; background: var(--leaf);
+  border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.plate-btn img { width: 100%; box-shadow: 0 0 0 1px var(--mount), 0 0 0 6px var(--leaf), 0 0 0 7px var(--line); }
+.plate figcaption { font-size: 0.95rem; font-style: italic; color: var(--mute); margin: 10px 22px 0; }
+
+.folio-top { display: grid; gap: 28px; }
+
+.details { margin: 0; }
+.details > div {
+  display: grid; grid-template-columns: 8.5rem 1fr; gap: 14px;
+  padding: 9px 0; border-top: 1px solid var(--line);
+}
+.details > div:last-child { border-bottom: 1px solid var(--line); }
+.details dt { font: 500 1.05rem/1.55 var(--sc); color: var(--bark); letter-spacing: 0.02em; }
+.details dd { margin: 0; }
+
+/* the reading column: about, this page, translation */
+.folio-text {
+  display: grid; gap: 38px;
+  margin-top: 40px; padding-top: 34px; border-top: 1px solid var(--line);
+}
+.folio-text > * { max-width: 52rem; }
+.prose { margin: 0; }
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.block-head h2 { margin: 0; }
+.linkish {
+  font: 400 1.1rem/1.3 var(--serif); color: var(--ink);
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--madder);
+  text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+.linkish:hover { text-decoration-thickness: 2px; }
+.text-body { margin: 0; white-space: pre-line; }
+.text-body + .text-body, .text-body + .text-label { margin-top: 1.1em; }
+.text-label { margin: 0 0 4px; font: 500 0.95rem/1.4 var(--sc); letter-spacing: 0.02em; color: var(--bark); }
+.translation-text .text-body { line-height: 1.7; }
+.muted { font-style: italic; color: var(--mute); }
+.status { margin: 16px 0 0; font-size: 0.95rem; font-style: italic; color: var(--mute); }
+
+.pager {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line);
+}
+.pager a { display: flex; flex-direction: column; text-decoration: none; padding: 6px 0; }
+.pager-label { font: 500 0.95rem/1.3 var(--sc); color: var(--bark); letter-spacing: 0.02em; }
+.pager a > span:last-child { font: 500 1.2rem/1.25 var(--serif); color: var(--ink); }
+.pager a:hover > span:last-child { text-decoration: underline; text-decoration-thickness: 1px; }
+.pager-next { text-align: right; }
+
+/* ---------- footer ---------- */
+.colophon {
+  max-width: 1080px; margin: 0 auto; padding: 22px 22px 40px;
+  color: var(--mute); font-size: 0.95rem; font-style: italic;
+}
+.colophon p { margin: 0; }
+
+/* ---------- viewer: image on the front, transcription on the back ---------- */
+#viewer {
+  position: fixed; inset: 0; z-index: 50;
+  background: #1f1913;
+  display: flex; flex-direction: column;
+}
+#viewer[hidden] { display: none; }
+.v-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+}
+.v-title {
+  flex: 1; min-width: 0; margin: 0;
+  font: 500 1.15rem/1.2 var(--serif); color: var(--leaf);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-btn {
+  flex: none; font: 400 1rem/1 var(--serif); color: var(--leaf);
+  background: none; border: 1px solid rgba(249, 245, 236, 0.45); border-radius: 4px;
+  padding: 9px 14px; cursor: pointer;
+}
+.v-flip { background: var(--leaf); border-color: var(--leaf); color: var(--ink); }
+.v-btn:focus-visible { outline-color: var(--leaf); }
+
+.v-scene {
+  flex: 1; min-height: 0; position: relative; margin: 0 14px;
+  perspective: 1800px;
+}
+/* horizontal swipes turn the card; vertical scrolling and pinch-zoom still work */
+.v-scene, .v-stage, .v-stage img, .v-leaf { touch-action: pan-y pinch-zoom; }
+#viewer.single :is(.v-scene, .v-stage, .v-stage img),
+#viewer.zoomed :is(.v-scene, .v-stage, .v-stage img) { touch-action: auto; }
+.v-card {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.v-card.no-anim { transition: none; }
+.v-face {
+  position: absolute; inset: 0; display: flex;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.v-back { transform: rotateY(180deg); align-items: center; justify-content: center; }
+
+.v-stage { flex: 1; overflow: auto; display: flex; }
+.v-stage img {
+  margin: auto; max-width: 100%; max-height: 100%; object-fit: contain;
+  cursor: zoom-in; user-select: none; -webkit-user-drag: none;
+}
+#viewer.zoomed .v-stage img { max-width: none; max-height: none; cursor: zoom-out; }
+
+/* the back of the card is a pothi leaf: double red rules down both margins */
+.v-leaf {
+  width: 100%; max-width: 46rem; max-height: 100%; overflow: auto;
+  padding: 26px 40px 30px; border-radius: 8px;
+  background:
+    linear-gradient(rgba(155, 79, 69, 0.6), rgba(155, 79, 69, 0.6)) 16px 0 / 1px 100% repeat-y,
+    linear-gradient(rgba(155, 79, 69, 0.6), rgba(155, 79, 69, 0.6)) 21px 0 / 1px 100% repeat-y,
+    linear-gradient(rgba(155, 79, 69, 0.6), rgba(155, 79, 69, 0.6)) calc(100% - 16px) 0 / 1px 100% repeat-y,
+    linear-gradient(rgba(155, 79, 69, 0.6), rgba(155, 79, 69, 0.6)) calc(100% - 21px) 0 / 1px 100% repeat-y,
+    var(--leaf);
+  background-attachment: local;
+  color: var(--ink);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+}
+.leaf-kicker { margin: 0 0 14px; font: 500 1.05rem/1.3 var(--sc); letter-spacing: 0.02em; color: var(--bark); }
+.v-leaf .text-body[lang="sa"] { font: 400 1.25rem/2 var(--sa); }
+.v-leaf .text-body[lang="mr"] { font: 400 1.25rem/2 var(--mr); }
+.v-leaf .status { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 22px; }
+
+.v-hint { margin: 10px 14px calc(14px + env(safe-area-inset-bottom)); text-align: center; color: rgba(249, 245, 236, 0.7); font-size: 0.95rem; font-style: italic; }
+
+/* ---------- wider screens ---------- */
+@media (min-width: 640px) {
+  .plate { margin: 0; }
+  .plate-btn { border: 1px solid var(--line); padding: 28px; background: var(--mount); }
+  .plate-btn img { box-shadow: 0 0 0 1px var(--line), 0 0 0 10px var(--leaf), 0 0 0 11px var(--line); }
+  .plate figcaption { margin-left: 0; }
+  .entry { grid-template-columns: 160px 1fr; gap: 26px; }
+  .v-leaf { padding: 34px 56px 38px; }
+}
+@media (min-width: 880px) {
+  .folio-top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 52px; align-items: start; }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "ms-5",
+  "order": 5,
+  "title": "Śivalīlāmṛta",
+  "subtitle": "The hunter on Śivarātri night, an illustrated page",
+  "details": {
+    "Work": "Śivalīlāmṛta, the Marathi devotional poem on the deeds of Śiva, traditionally attributed to Śrīdhara (18th century)",
+    "Episode": "The hunter who kept the Śivarātri vigil without knowing it (chapter to be confirmed)",
+    "Language": "Marathi, in the ovī verse form",
+    "Script": "Devanāgarī, with punctuation marks in red",
+    "Scribe": "Kanhoji Raghav Mohite Hambirrao",
+    "Painter": "Not mentioned",
+    "Illustration": "A hunter in a tree above a Śiva liṅga, a family of deer, and Śiva’s attendants arriving in celestial chariots"
+  },
+  "description": "The Śivalīlāmṛta (“the nectar of Śiva’s deeds”) is among the best-loved religious books of Maharashtra, read aloud in homes and temples, especially on Mondays and during the month of Śrāvaṇa. It retells, in Marathi verse, stories of Śiva and of the devotees he rewarded. This copy is lavishly illustrated, each painted page framed by a floral border.",
+  "page": "The painting tells the story of the hunter on the night of Mahāśivarātri. Waiting in a bilva tree for game, he kept awake all night and, without knowing it, let bilva leaves and drops of water fall on a Śiva liṅga below. When a family of deer came by, he spared them. By this unknowing worship he was freed, and Śiva’s attendants came in celestial chariots to take him to Śiva’s abode. The two lines of text above and below the painting describe this moment, and the sentence runs on to the next page.",
+  "lang": "mr",
+  "transcription": "परिस झगटता लोहो होय सुवर्ण ॥ तेविं व्याध जाला\nदशभुज पंचवदन ॥ तो शिवगणी मग प्रार्थुन ॥ दिव्य …",
+  "translation": "As iron turns to gold at the touch of the philosopher’s stone, so the hunter became\nten-armed and five-faced, [like Śiva himself]. Then Śiva’s attendants, entreating him, [seated him in a] divine [chariot] …",
+  "status": "Draft reading from a photograph, awaiting review by the Institute’s scholars. The text is given as written on the page; the bracketed words in the translation are supplied for sense, as the sentence continues on the next page.",
+  "photo": {
+    "original": "original.jpg",
+    "inner": [[18, 40], [546, 31], [544, 446], [26, 446]],
+    "outer": [[0, 12], [574, 2], [575, 472], [0, 472]]
+  }
+}
