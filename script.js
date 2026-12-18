@@ -148,10 +148,38 @@ var viewer = (function () {
   var titleEl = root.querySelector(".v-title");
   var hint = root.querySelector(".v-hint");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var coarse = window.matchMedia("(pointer: coarse)");
 
   var angle = 0, canFlip = false, lastFocus = null;
-
   function flipped() { return Math.round(angle / 180) % 2 !== 0; }
+
+  /* ---- zoom: the image is scaled and panned with a transform ---- */
+  var MAX_ZOOM = 5, TAP_ZOOM = 2.5;
+  var z = { s: 1, x: 0, y: 0 };
+  function clampPan() {
+    var mx = Math.max(0, (img.offsetWidth * z.s - stage.clientWidth) / 2);
+    var my = Math.max(0, (img.offsetHeight * z.s - stage.clientHeight) / 2);
+    z.x = Math.max(-mx, Math.min(mx, z.x));
+    z.y = Math.max(-my, Math.min(my, z.y));
+  }
+  function applyZoom(animate) {
+    if (z.s <= 1.01) { z.s = 1; z.x = 0; z.y = 0; }
+    clampPan();
+    img.classList.toggle("no-anim", !animate || reduceMotion.matches);
+    img.style.transform = "translate(" + z.x + "px," + z.y + "px) scale(" + z.s + ")";
+    root.classList.toggle("zoomed", z.s > 1);
+  }
+  /* Scale to s, keeping the screen point (px, py) still under the finger or cursor. */
+  function zoomAt(s, px, py, animate) {
+    s = Math.max(1, Math.min(MAX_ZOOM, s));
+    var r = stage.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var ux = (px - cx - z.x) / z.s, uy = (py - cy - z.y) / z.s;
+    z.x = px - cx - s * ux; z.y = py - cy - s * uy; z.s = s;
+    applyZoom(animate);
+  }
+  function resetZoom(animate) { z = { s: 1, x: 0, y: 0 }; applyZoom(animate); }
+  function toggleZoomAt(px, py) { zoomAt(z.s > 1 ? 1 : TAP_ZOOM, px, py, true); }
 
   function render(animate) {
     card.classList.toggle("no-anim", !animate || reduceMotion.matches);
@@ -162,9 +190,11 @@ var viewer = (function () {
     front.setAttribute("aria-hidden", f ? "true" : "false");
     back.setAttribute("aria-hidden", f ? "false" : "true");
     flipBtn.textContent = f ? "Show manuscript" : "Show transcription";
-    hint.textContent = !canFlip ? "Tap the image to zoom in or out"
-      : f ? "Swipe or use the button to turn back to the manuscript"
-      : "Tap to zoom. Swipe, or use the button, to turn the page over";
+    var touch = coarse.matches;
+    hint.textContent = !canFlip
+      ? (touch ? "Double-tap or pinch to zoom" : "Click to zoom")
+      : f ? (touch ? "Tap an edge or swipe to turn back to the manuscript" : "Click an edge to turn back to the manuscript")
+      : (touch ? "Tap an edge or swipe to turn the page. Double-tap or pinch to zoom" : "Click an edge to turn the page. Click the middle to zoom");
   }
 
   /* On opening, the card lifts slightly at one edge and settles back,
@@ -190,7 +220,7 @@ var viewer = (function () {
   function flip(dir) {
     if (!canFlip) return;
     stopPeek();
-    root.classList.remove("zoomed");
+    resetZoom(false);
     angle += dir < 0 ? -180 : 180;
     render(true);
   }
@@ -200,7 +230,6 @@ var viewer = (function () {
     canFlip = has(m.transcription);
     titleEl.textContent = m.title;
     img.src = m.image; img.alt = "Photograph of " + m.title;
-    root.classList.remove("zoomed");
     leaf.replaceChildren.apply(leaf, canFlip ? [el("p", { class: "leaf-kicker", lang: "en", text: "Transcription" })]
       .concat(richText(m.transcription, m.lang || "sa"))
       .concat(has(m.status) ? [el("p", { class: "status", lang: "en", text: m.status })] : []) : []);
@@ -210,6 +239,7 @@ var viewer = (function () {
     angle = canFlip && showBack ? 180 : 0;
     root.hidden = false;
     document.body.style.overflow = "hidden";
+    resetZoom(false);
     render(false);
     (canFlip ? flipBtn : root.querySelector(".v-close")).focus();
     stopPeek();
@@ -224,49 +254,126 @@ var viewer = (function () {
     if (!silent && lastFocus) lastFocus.focus();
   }
 
-  /* Swipe / drag to turn the card. The card follows the finger and
-     settles on whichever side it is closer to when released. */
-  var drag = null, suppressClick = false, down = null;
-  scene.addEventListener("pointerdown", function (e) {
-    down = { x: e.clientX, y: e.clientY };
-    stopPeek();
-    if (!canFlip || e.button > 0) return;
-    if (!flipped() && root.classList.contains("zoomed")) return; // let the zoomed image pan
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
-  });
-  scene.addEventListener("pointermove", function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.active) {
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      drag.active = true;
-      scene.setPointerCapture(e.pointerId);
-      card.classList.add("no-anim");
-    }
-    drag.dx = dx;
-    var turn = Math.max(-180, Math.min(180, dx / scene.clientWidth * 220));
-    card.style.transform = "rotateY(" + (angle + turn) + "deg)";
-  });
-  function endDrag(e, cancelled) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var d = drag; drag = null;
-    if (!d.active) return;
-    suppressClick = true;
-    setTimeout(function () { suppressClick = false; }, 0);
-    if (!cancelled && Math.abs(d.dx) > scene.clientWidth * 0.18) flip(d.dx);
-    else render(true);
+  /* ---- gestures ----
+     Edges (outer ~18% each side): tap or click turns the page.
+     Middle: click (mouse) or double-tap (touch) zooms; pinch and wheel zoom;
+     drag pans when zoomed, and otherwise a horizontal swipe turns the page,
+     the card following the finger. */
+  function edgeOf(x) {
+    var r = scene.getBoundingClientRect();
+    var w = Math.max(48, Math.min(160, r.width * 0.18));
+    return x < r.left + w ? "left" : x > r.right - w ? "right" : null;
   }
-  scene.addEventListener("pointerup", function (e) { endDrag(e, false); });
-  scene.addEventListener("pointercancel", function (e) { endDrag(e, true); });
 
-  img.addEventListener("click", function (e) {
-    e.stopPropagation();
-    // a click that ends a drag (or a pan of the zoomed image) is not a tap
+  var pts = new Map(), g = null, lastTap = null;
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+  scene.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
     stopPeek();
-    if (suppressClick || (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8)) return;
-    root.classList.toggle("zoomed");
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && !flipped()) {
+      // second finger: start a pinch (abandoning any swipe in progress)
+      if (g && g.mode === "swipe") render(true);
+      var p = Array.from(pts.values());
+      g = { mode: "pinch", d0: dist(p[0], p[1]), s0: z.s, m0: mid(p[0], p[1]), x0: z.x, y0: z.y };
+      return;
+    }
+    if (pts.size > 1) return;
+    g = { mode: null, id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), px: z.x, py: z.y, dx: 0 };
   });
-  stage.addEventListener("click", function (e) { if (e.target === stage && !suppressClick) close(); });
+
+  scene.addEventListener("pointermove", function (e) {
+    if (!pts.has(e.pointerId)) {
+      // mouse hovering: show what a click would do here
+      if (e.pointerType === "mouse") {
+        var edge = canFlip && !(z.s > 1 && !flipped()) && edgeOf(e.clientX);
+        scene.dataset.hover = edge || (flipped() ? "" : z.s > 1 ? "zoom-out" : "zoom-in");
+      }
+      return;
+    }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!g) return;
+
+    if (g.mode === "pinch") {
+      var p = Array.from(pts.values());
+      if (p.length < 2) return;
+      var m = mid(p[0], p[1]);
+      var s = Math.max(1, Math.min(MAX_ZOOM, g.s0 * dist(p[0], p[1]) / g.d0));
+      // keep the point under the fingers' midpoint fixed, and follow it as it moves
+      var r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var ux = (g.m0.x - cx - g.x0) / g.s0, uy = (g.m0.y - cy - g.y0) / g.s0;
+      z.s = s; z.x = m.x - cx - s * ux; z.y = m.y - cy - s * uy;
+      applyZoom(false);
+      return;
+    }
+    if (e.pointerId !== g.id) return;
+    var dx = e.clientX - g.x, dy = e.clientY - g.y;
+
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (z.s > 1 && !flipped()) g.mode = "pan";
+      else if (canFlip && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = "swipe"; card.classList.add("no-anim"); }
+      else { g.mode = "scroll"; return; } // vertical: let the leaf scroll
+      scene.setPointerCapture(e.pointerId);
+    }
+    if (g.mode === "pan") {
+      z.x = g.px + dx; z.y = g.py + dy;
+      applyZoom(false);
+    } else if (g.mode === "swipe") {
+      g.dx = dx;
+      var turn = Math.max(-180, Math.min(180, dx / scene.clientWidth * 220));
+      card.style.transform = "rotateY(" + (angle + turn) + "deg)";
+    }
+  });
+
+  function onTap(e) {
+    var zoomedFront = z.s > 1 && !flipped();
+    var edge = canFlip && !zoomedFront && edgeOf(e.clientX);
+    if (edge) { lastTap = null; flip(edge === "right" ? -1 : 1); return; }
+    if (flipped()) return; // the middle of the transcription does nothing
+    if (e.pointerType === "mouse") { toggleZoomAt(e.clientX, e.clientY); return; }
+    // touch / pen: double-tap in the middle zooms
+    var now = Date.now();
+    if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+      lastTap = null;
+      toggleZoomAt(e.clientX, e.clientY);
+    } else {
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+  }
+
+  function end(e, cancelled) {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (!g) return;
+    if (g.mode === "pinch") {
+      if (pts.size === 0) { g = null; applyZoom(true); }
+      return;
+    }
+    if (e.pointerId !== g.id) return;
+    var d = g; g = null;
+    if (d.mode === "swipe") {
+      if (!cancelled && Math.abs(d.dx) > scene.clientWidth * 0.18) flip(d.dx);
+      else render(true);
+    } else if (!d.mode && !cancelled && Date.now() - d.t < 500) {
+      onTap(e);
+    }
+  }
+  scene.addEventListener("pointerup", function (e) { end(e, false); });
+  scene.addEventListener("pointercancel", function (e) { end(e, true); });
+  scene.addEventListener("pointerleave", function () { delete scene.dataset.hover; });
+
+  scene.addEventListener("wheel", function (e) {
+    if (flipped() || e.deltaY === 0) return;
+    e.preventDefault();
+    stopPeek();
+    zoomAt(z.s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY, false);
+  }, { passive: false });
+
+  img.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  window.addEventListener("resize", function () { if (!root.hidden) applyZoom(false); });
   flipBtn.addEventListener("click", function () { flip(-1); });
   root.querySelector(".v-close").addEventListener("click", function () { close(); });
   document.addEventListener("keydown", function (e) {
